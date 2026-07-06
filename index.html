@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Говно-кликер PRO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #1a0f08;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            touch-action: manipulation;
+            padding: 10px;
+        }
+        .game {
+            background: linear-gradient(145deg, #3d2618, #28190e);
+            padding: 22px 18px 30px;
+            border-radius: 50px 50px 30px 30px;
+            box-shadow: 0 16px 0 #120a05, 0 30px 50px rgba(0,0,0,0.8);
+            text-align: center;
+            width: 500px;
+            max-width: 100%;
+            border-bottom: 4px solid #5a3a24;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1f1107;
+            padding: 10px 18px;
+            border-radius: 40px;
+            margin-bottom: 14px;
+            box-shadow: inset 0 -3px 0 #4d311c;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .stat {
+            color: #f5dcc0;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .stat span {
+            background: #2d1b0e;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 1.4rem;
+            color: #ffddb0;
+            min-width: 60px;
+        }
+        .poop-btn {
+            background: radial-gradient(circle at 35% 30%, #c9915e, #7a4f2e);
+            border: none;
+            border-radius: 50%;
+            width: 180px;
+            height: 180px;
+            margin: 8px auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+            cursor: pointer;
+            touch-action: manipulation;
+            box-shadow: 0 14px 0 #4d2f1a, 0 18px 30px rgba(0,0,0,0.7);
+            transition: all 0.06s ease;
+            transform: translateY(0);
+            position: relative;
+        }
+        .poop-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 6px 0 #3d2413, 0 12px 28px rgba(0,0,0,0.8);
+        }
+        .poop-btn:active .poop-emoji {
+            transform: scale(0.9) rotate(-8deg);
+        }
+        .poop-emoji {
+            transition: transform 0.08s;
+            filter: drop-shadow(0 6px 8px #1f0e04);
+            line-height: 1;
+        }
+        .per-second {
+            background: #1f1107;
+            padding: 10px 14px;
+            border-radius: 60px;
+            margin: 8px 0 18px;
+            color: #bdd4b0;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: inset 0 -3px 0 #3f2a1a;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .per-second span {
+            color: #f5e3c0;
+            font-size: 1.6rem;
+            font-weight: 800;
+            min-width: 50px;
+        }
+        .shop {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .upgrade {
+            background: #2d1a0d;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #f0dbb8;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: 0 6px 0 #130a04, inset 0 1px 0 #5a3d28;
+            cursor: pointer;
+            transition: all 0.06s;
+            touch-action: manipulation;
+            width: 100%;
+            text-align: left;
+            gap: 10px;
+        }
+        .upgrade:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #130a04;
+        }
+        .upgrade.disabled {
+            opacity: 0.5;
+            filter: grayscale(0.6);
+            pointer-events: none;
+        }
+        .upgrade .info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            flex: 1;
+        }
+        .upgrade .name {
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+        .upgrade .desc {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            font-weight: 400;
+        }
+        .upgrade .cost {
+            background: #1f1107;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #ffd58c;
+            white-space: nowrap;
+        }
+        .upgrade .count {
+            background: #3a2416;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 1rem;
+            min-width: 30px;
+            text-align: center;
+            margin-right: 4px;
+        }
+        .file-zone {
+            background: #1f1107;
+            border-radius: 40px;
+            padding: 12px 16px;
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            border: 2px dashed #5a3a24;
+        }
+        .file-btn {
+            background: #3d2618;
+            border: none;
+            color: #f0dbb8;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #120a05;
+            transition: 0.04s;
+            touch-action: manipulation;
+            font-size: 0.95rem;
+            flex: 1;
+            min-width: 100px;
+        }
+        .file-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #120a05;
+        }
+        .file-btn.export {
+            background: #4a3d1a;
+            color: #ffe68f;
+        }
+        .file-input-hidden {
+            display: none;
+        }
+        .reset-area {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            justify-content: center;
+        }
+        .reset-btn {
+            background: #2d1a0d;
+            border: none;
+            color: #dbbd9a;
+            font-weight: bold;
+            font-size: 0.95rem;
+            padding: 10px 22px;
+            border-radius: 60px;
+            box-shadow: 0 5px 0 #0f0803;
+            cursor: pointer;
+            transition: 0.05s;
+            touch-action: manipulation;
+            flex: 1;
+        }
+        .reset-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0f0803;
+        }
+        .reset-btn.danger {
+            color: #ffb08c;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d1a0d;
+            color: #f5dcc0;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            box-shadow: 0 8px 0 #0f0803, 0 12px 30px black;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 999;
+            border: 1px solid #5a3a24;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        .sound-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4caf50;
+            margin-left: 6px;
+            vertical-align: middle;
+            transition: background 0.3s;
+        }
+        .sound-indicator.muted {
+            background: #f44336;
+        }
+        @media (max-width: 450px) {
+            .poop-btn { width: 140px; height: 140px; font-size: 4.5rem; }
+            .upgrade { font-size: 0.95rem; padding: 12px 14px; }
+            .stat { font-size: 0.9rem; }
+            .per-second { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game">
+        <div class="header">
+            <div class="stat">💩 <span id="scoreDisplay">0</span></div>
+            <div class="stat">
+                ⚡ <span id="clickPowerDisplay">1</span>
+                <span class="sound-indicator" id="soundIndicator"></span>
+            </div>
+        </div>
+
+        <button class="poop-btn" id="poopButton">
+            <span class="poop-emoji">💩</span>
+        </button>
+
+        <div class="per-second">
+            <span>📈</span> Срут: <span id="autoPerSecond">0</span>/с
+        </div>
+
+        <div class="shop" id="shopContainer">
+            <!-- улучшения генерируются из JS -->
+        </div>
+
+        <!-- Файловая зона -->
+        <div class="file-zone">
+            <button class="file-btn export" id="exportBtn">📤 Выгрузить .💩</button>
+            <button class="file-btn" id="importBtn">📥 Загрузить .💩</button>
+            <input type="file" id="fileInput" class="file-input-hidden" accept=".💩">
+        </div>
+
+        <div class="reset-area">
+            <button class="reset-btn" id="resetBtn">↺ Сброс</button>
+            <button class="reset-btn danger" id="hardResetBtn">💥 СТЕРЕТЬ ВСЁ</button>
+        </div>
+    </div>
+
+    <!-- Тосты -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            // --- Звуки (внешние файлы) ---
+            class SoundManager {
+                constructor() {
+                    this.enabled = true;
+                    this.audioContext = null;
+                    this.sounds = {};
+                    this.isInitialized = false;
+                    
+                    // Пути к звукам (относительно корня репозитория)
+                    this.soundPaths = {
+                        click: 'Звуки/fart.mp3',
+                        upgrade: 'Звуки/yuck.mp3'
+                    };
+                    
+                    // Загружаем звуки
+                    this.loadSounds();
+                }
+                
+                async loadSounds() {
+                    try {
+                        // Создаём AudioContext при загрузке
+                        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        
+                        // Загружаем fart.mp3
+                        await this.loadSound('click', this.soundPaths.click);
+                        // Загружаем yuck.mp3
+                        await this.loadSound('upgrade', this.soundPaths.upgrade);
+                        
+                        this.isInitialized = true;
+                        console.log('✅ Звуки загружены (48кГц)');
+                    } catch (error) {
+                        console.warn('⚠️ Не удалось загрузить звуки:', error);
+                        this.enabled = false;
+                    }
+                }
+                
+                async loadSound(id, url) {
+                    try {
+                        const response = await fetch(url);
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        const arrayBuffer = await response.arrayBuffer();
+                        const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
+                        this.sounds[id] = audioBuffer;
+                    } catch (error) {
+                        console.warn(`⚠️ Не удалось загрузить ${url}:`, error);
+                        // Создаём синтезированный звук-заглушку
+                        this.sounds[id] = this.createFallbackSound(id);
+                    }
+                }
+                
+                createFallbackSound(type) {
+                    // Синтезированный звук-заглушка (на случай, если файл не найден)
+                    const ctx = this.audioContext;
+                    const duration = 0.1;
+                    const sampleRate = ctx.sampleRate;
+                    const length = Math.floor(sampleRate * duration);
+                    const buffer = ctx.createBuffer(1, length, sampleRate);
+                    const data = buffer.getChannelData(0);
+                    
+                    if (type === 'click') {
+                        for (let i = 0; i < length; i++) {
+                            const t = i / sampleRate;
+                            data[i] = Math.sin(2 * Math.PI * 400 * t) * Math.exp(-t * 20) * 0.3;
+                        }
+                    } else {
+                        for (let i = 0; i < length; i++) {
+                            const t = i / sampleRate;
+                            data[i] = (Math.sin(2 * Math.PI * 300 * t) + Math.sin(2 * Math.PI * 600 * t)) * 0.2 * Math.exp(-t * 15);
+                        }
+                    }
+                    return buffer;
+                }
+                
+                play(type) {
+                    if (!this.enabled || !this.isInitialized || !this.audioContext) return;
+                    
+                    try {
+                        if (this.audioContext.state === 'suspended') {
+                            this.audioContext.resume();
+                        }
+                        
+                        const buffer = this.sounds[type];
+                        if (!buffer) return;
+                        
+                        const source = this.audioContext.createBufferSource();
+                        source.buffer = buffer;
+                        
+                        const gain = this.audioContext.createGain();
+                        gain.gain.value = 0.3;
+                        
+                        source.connect(gain);
+                        gain.connect(this.audioContext.destination);
+                        source.start(0);
+                    } catch (error) {
+                        // Тихо игнорируем ошибки звука
+                    }
+                }
+                
+                toggleMute() {
+                    this.enabled = !this.enabled;
+                    return this.enabled;
+                }
+            }
+
+            const sound = new SoundManager();
+
+            // --- Состояние ---
+            let score = 0;
+            let clickPower = 1;
+            let autoClickRate = 0;
+
+            const upgradesDef = [
+                { id: 'click', name: '💪 Сила клика', desc: '+1 за клик', baseMult: 1, baseCost: 10, maxLevel: Infinity },
+                { id: 'auto', name: '🤖 Автоклик', desc: '+1/сек', baseMult: 1, baseCost: 25, maxLevel: Infinity },
+                { id: 'click2', name: '🔥 Мощный клик', desc: '+5 за клик', baseMult: 5, baseCost: 80, maxLevel: Infinity },
+                { id: 'auto2', name: '⚡ Турбо-клик', desc: '+5/сек', baseMult: 5, baseCost: 200, maxLevel: Infinity },
+                { id: 'click3', name: '💎 Мега-клик', desc: '+25 за клик', baseMult: 25, baseCost: 700, maxLevel: Infinity },
+                { id: 'auto3', name: '🚀 Авто-лавина', desc: '+25/сек', baseMult: 25, baseCost: 1800, maxLevel: Infinity },
+            ];
+
+            let upgradesState = {};
+            upgradesDef.forEach(u => {
+                upgradesState[u.id] = { level: 0, cost: u.baseCost };
+            });
+
+            // --- DOM ---
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const clickPowerDisplay = document.getElementById('clickPowerDisplay');
+            const autoPerSecondDisplay = document.getElementById('autoPerSecond');
+            const poopButton = document.getElementById('poopButton');
+            const shopContainer = document.getElementById('shopContainer');
+            const resetBtn = document.getElementById('resetBtn');
+            const hardResetBtn = document.getElementById('hardResetBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const importBtn = document.getElementById('importBtn');
+            const fileInput = document.getElementById('fileInput');
+            const toastEl = document.getElementById('toast');
+            const soundIndicator = document.getElementById('soundIndicator');
+
+            let toastTimeout = null;
+
+            function showToast(msg, duration = 2500) {
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toastEl.classList.remove('show');
+                }, duration);
+            }
+
+            // --- Индикатор звука ---
+            function updateSoundIndicator() {
+                if (sound.enabled) {
+                    soundIndicator.className = 'sound-indicator';
+                } else {
+                    soundIndicator.className = 'sound-indicator muted';
+                }
+            }
+
+            // --- Рендер ---
+            function renderAll() {
+                scoreDisplay.textContent = Math.floor(score);
+                clickPowerDisplay.textContent = clickPower;
+                autoPerSecondDisplay.textContent = autoClickRate;
+                updateSoundIndicator();
+
+                shopContainer.innerHTML = '';
+                upgradesDef.forEach((def, index) => {
+                    const state = upgradesState[def.id];
+                    const level = state.level;
+                    const cost = state.cost;
+                    const canAfford = score >= cost;
+
+                    const div = document.createElement('div');
+                    div.className = `upgrade ${canAfford ? '' : 'disabled'}`;
+                    div.dataset.index = index;
+
+                    div.innerHTML = `
+                        <div class="info">
+                            <span class="name">${def.name}</span>
+                            <span class="desc">${def.desc}</span>
+                        </div>
+                        <span class="count">${level}</span>
+                        <span class="cost">💰 ${Math.floor(cost)}</span>
+                    `;
+
+                    div.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        buyUpgrade(index);
+                    });
+                    div.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
+                        buyUpgrade(index);
+                    }, { passive: false });
+
+                    shopContainer.appendChild(div);
+                });
+            }
+
+            // --- Покупка ---
+            function buyUpgrade(index) {
+                const def = upgradesDef[index];
+                const state = upgradesState[def.id];
+                const cost = state.cost;
+
+                if (score < cost) return;
+                if (state.level >= def.maxLevel) return;
+
+                score -= cost;
+                state.level += 1;
+                state.cost = Math.floor(cost * 1.45 + 2);
+
+                applyUpgradeEffect(def.id, state.level);
+                renderAll();
+                saveGame();
+                sound.play('upgrade');
+                showToast(`✅ ${def.name} улучшен до ${state.level}!`, 1500);
+            }
+
+            function applyUpgradeEffect(id, level) {
+                let clickSum = 1;
+                let autoSum = 0;
+
+                upgradesDef.forEach(def => {
+                    const st = upgradesState[def.id];
+                    if (st.level === 0) return;
+                    if (def.id === 'click' || def.id === 'click2' || def.id === 'click3') {
+                        clickSum += def.baseMult * st.level;
+                    } else if (def.id === 'auto' || def.id === 'auto2' || def.id === 'auto3') {
+                        autoSum += def.baseMult * st.level;
+                    }
+                });
+
+                clickPower = clickSum;
+                autoClickRate = autoSum;
+            }
+
+            // --- Тап ---
+            function handlePoopTap(e) {
+                e.preventDefault();
+                score += clickPower;
+                renderAll();
+                saveGame();
+                sound.play('click');
+                if (navigator.vibrate) navigator.vibrate(10);
+
+                poopButton.style.transform = 'scale(0.92)';
+                setTimeout(() => { poopButton.style.transform = ''; }, 70);
+            }
+
+            // --- Автотик ---
+            let lastTickTime = Date.now();
+            let autoTickCounter = 0;
+
+            function gameLoop() {
+                const now = Date.now();
+                const delta = (now - lastTickTime) / 1000;
+                lastTickTime = now;
+
+                if (autoClickRate > 0 && delta > 0) {
+                    const step = Math.min(delta, 0.5);
+                    const add = autoClickRate * step;
+                    if (add > 0.001) {
+                        score += add;
+                        autoTickCounter += add;
+                        // Звук автоклика (тихий, используем fart с низкой громкостью)
+                        if (autoTickCounter >= 2) {
+                            autoTickCounter = 0;
+                            sound.play('click'); // Можно добавить отдельный тихий звук
+                        }
+                        renderAll();
+                        saveGame();
+                    }
+                }
+
+                requestAnimationFrame(gameLoop);
+            }
+
+            // --- Сохранение в localStorage ---
+            function saveGame() {
+                try {
+                    const data = {
+                        score: score,
+                        upgrades: upgradesState,
+                        clickPower: clickPower,
+                        autoClickRate: autoClickRate,
+                        timestamp: Date.now()
+                    };
+                    localStorage.setItem('poopClickerSave', JSON.stringify(data));
+                } catch (e) { /* ignore */ }
+            }
+
+            function loadGame() {
+                try {
+                    const raw = localStorage.getItem('poopClickerSave');
+                    if (!raw) return false;
+                    const data = JSON.parse(raw);
+                    score = data.score || 0;
+                    if (data.upgrades) {
+                        upgradesDef.forEach(def => {
+                            if (data.upgrades[def.id]) {
+                                const st = data.upgrades[def.id];
+                                upgradesState[def.id] = {
+                                    level: st.level || 0,
+                                    cost: st.cost || def.baseCost,
+                                };
+                            } else {
+                                upgradesState[def.id] = { level: 0, cost: def.baseCost };
+                            }
+                        });
+                    }
+                    let clickSum = 1;
+                    let autoSum = 0;
+                    upgradesDef.forEach(def => {
+                        const st = upgradesState[def.id];
+                        if (st.level === 0) return;
+                        if (def.id === 'click' || def.id === 'click2' || def.id === 'click3') {
+                            clickSum += def.baseMult * st.level;
+                        } else if (def.id === 'auto' || def.id === 'auto2' || def.id === 'auto3') {
+                            autoSum += def.baseMult * st.level;
+                        }
+                    });
+                    clickPower = clickSum;
+                    autoClickRate = autoSum;
+                    renderAll();
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            // --- Экспорт в .💩 файл ---
+            function exportGame() {
+                try {
+                    const lines = [
+                        `Насрано = ${Math.floor(score)}`,
+                        `Срут = ${autoClickRate}`,
+                        `Ты_срёшь = ${clickPower}`
+                    ];
+                    const content = lines.join('\n');
+                    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `говнофайл_${Date.now()}.💩`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('💾 Говнофайл выгружен!', 2000);
+                    sound.play('click');
+                } catch(e) {
+                    showToast('❌ Ошибка выгрузки', 2000);
+                }
+            }
+
+            // --- Импорт из .💩 файла ---
+            function importGame(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const text = e.target.result;
+                        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+                        let newScore = null;
+                        let newAuto = null;
+                        let newClick = null;
+
+                        for (const line of lines) {
+                            const parts = line.split('=').map(s => s.trim());
+                            if (parts.length !== 2) continue;
+                            const key = parts[0];
+                            const val = parseFloat(parts[1]);
+                            if (isNaN(val)) continue;
+
+                            if (key === 'Насрано') newScore = val;
+                            else if (key === 'Срут') newAuto = val;
+                            else if (key === 'Ты_срёшь') newClick = val;
+                        }
+
+                        if (newScore === null && newAuto === null && newClick === null) {
+                            showToast('❌ Неверный формат .💩 файла', 2500);
+                            return;
+                        }
+
+                        if (newScore !== null) score = newScore;
+                        if (newAuto !== null) autoClickRate = newAuto;
+                        if (newClick !== null) clickPower = newClick;
+
+                        renderAll();
+                        saveGame();
+                        showToast('✅ Говнофайл загружен!', 2000);
+                        sound.play('upgrade');
+                    } catch(err) {
+                        showToast('❌ Ошибка чтения файла', 2000);
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            // --- Сброс ---
+            function resetGame() {
+                score = 0;
+                upgradesDef.forEach(def => {
+                    upgradesState[def.id] = { level: 0, cost: def.baseCost };
+                });
+                clickPower = 1;
+                autoClickRate = 0;
+                renderAll();
+                saveGame();
+                sound.play('click');
+                showToast('🔄 Игра сброшена', 1500);
+                if (navigator.vibrate) navigator.vibrate(20);
+            }
+
+            function hardReset() {
+                if (confirm('Удалить ВСЁ прогресс? (без возврата)')) {
+                    localStorage.removeItem('poopClickerSave');
+                    resetGame();
+                    showToast('💥 Всё стёрто!', 2000);
+                }
+            }
+
+            // --- Клик по индикатору звука для отключения/включения ---
+            soundIndicator.addEventListener('click', function() {
+                const enabled = sound.toggleMute();
+                updateSoundIndicator();
+                showToast(enabled ? '🔊 Звук включён' : '🔇 Звук выключен', 1500);
+            });
+
+            // --- Инициализация ---
+            function init() {
+                const loaded = loadGame();
+                if (!loaded) {
+                    resetGame();
+                } else {
+                    renderAll();
+                }
+
+                // События
+                poopButton.addEventListener('click', handlePoopTap);
+                poopButton.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    handlePoopTap(e);
+                }, { passive: false });
+
+                resetBtn.addEventListener('click', resetGame);
+                resetBtn.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    resetGame();
+                }, { passive: false });
+
+                hardResetBtn.addEventListener('click', hardReset);
+                hardResetBtn.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    hardReset();
+                }, { passive: false });
+
+                exportBtn.addEventListener('click', exportGame);
+                exportBtn.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    exportGame();
+                }, { passive: false });
+
+                importBtn.addEventListener('click', function() {
+                    fileInput.click();
+                });
+                importBtn.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    fileInput.click();
+                }, { passive: false });
+
+                fileInput.addEventListener('change', function(e) {
+                    if (this.files && this.files.length > 0) {
+                        const file = this.files[0];
+                        if (file.name.endsWith('.💩')) {
+                            importGame(file);
+                        } else {
+                            showToast('❌ Нужен файл с расширением .💩', 2000);
+                        }
+                        this.value = '';
+                    }
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space' && !e.repeat) {
+                        e.preventDefault();
+                        handlePoopTap(e);
+                    }
+                });
+
+                lastTickTime = Date.now();
+                requestAnimationFrame(gameLoop);
+                showToast('💩 Нажми на говно!', 2000);
+            }
+
+            // --- Старт ---
+            init();
+        })();
+    </script>
+</body>
+</html>
